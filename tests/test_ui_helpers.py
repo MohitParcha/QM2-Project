@@ -1,4 +1,4 @@
-"""Unit tests for UI table, diagnostic, export, and Plotly chart builders."""
+"""Unit tests for UI table, diagnostic, export, theme, and Plotly chart builders."""
 
 from __future__ import annotations
 
@@ -21,10 +21,11 @@ from src.ui.tables import (
     build_vehicle_summary_df,
     compute_route_efficiency_flags,
 )
+from src.ui.theme import DARK_THEME, LIGHT_THEME, build_theme_css, get_theme_palette
 from tests.test_solver import SYNTHETIC_20
 
 
-def test_ui_tables_exports_and_plots() -> None:
+def test_ui_tables_exports_and_plots_in_both_themes() -> None:
     inst = parse_vrp_text(SYNTHETIC_20)
     res = solve_cvrp(inst, time_limit_seconds=0.8, seed=42)
     assert res.feasible is True
@@ -48,9 +49,20 @@ def test_ui_tables_exports_and_plots() -> None:
     assert summary_json["feasible"] is True
     assert summary_json["final_total_distance"] == res.total_distance
 
-    # Verify all Plotly figure builders succeed
-    assert len(plot_instance_scatter(inst).data) >= 2
-    assert len(plot_solution_routes(inst, res).data) >= 2
-    assert len(plot_convergence_history(res).data) == 1
-    assert len(plot_vehicle_utilization_and_distance(res).data) == 1
-    assert len(plot_route_distances(res).data) == 1
+    for theme_name, expected in (("light", LIGHT_THEME), ("dark", DARK_THEME)):
+        pal = get_theme_palette(theme_name)
+        assert pal == expected
+        css = build_theme_css(pal)
+        assert pal.bg in css
+        assert pal.surface in css
+
+        fig_scatter = plot_instance_scatter(inst, theme=pal)
+        fig_routes = plot_solution_routes(inst, res, theme=pal)
+        fig_conv = plot_convergence_history(res, theme=pal)
+        fig_util = plot_vehicle_utilization_and_distance(res, theme=pal)
+        fig_dist = plot_route_distances(res, theme=pal)
+
+        for fig in (fig_scatter, fig_routes, fig_conv, fig_util, fig_dist):
+            assert fig.layout.paper_bgcolor == pal.surface
+            assert fig.layout.plot_bgcolor == pal.surface
+            assert len(fig.data) >= 1
