@@ -1,0 +1,50 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Instructor-provided CVRP instances (keep out of Git)
+Instance_1.vrp
+Instance_2.vrp
+Instance_3.vrp
+*.vrp
+
+# Mandatory local development record
+NOTE.md
+
+# Private development logs and scratch outputs
+*.log
+logs/
+dev_logs/
+scratch/
+
+# Credentials and secrets
+.env
+.env.*
+.streamlit/secrets.toml
+secrets.toml
+*.pem
+*.key
+credentials*.json
+
+# Python caches and test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / Editor temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.swp
+.vscode/
