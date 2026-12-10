@@ -107,6 +107,19 @@ class ValidationResult:
 
 
 @dataclass(frozen=True)
+class SolveProgress:
+    """Live telemetry snapshot emitted during optimization."""
+
+    elapsed_seconds: float
+    best_distance: Optional[int]
+    initial_distance: Optional[int]
+    construction_attempts: int
+    moves_accepted: int
+    iterations: int
+    stage: str
+
+
+@dataclass(frozen=True)
 class SolveResult:
     """Complete output of a CVRP optimization run."""
 
@@ -126,6 +139,7 @@ class SolveResult:
     moves_accepted: int
     restarts: int
     validation: ValidationResult
+    construction_attempts: int = 1
     history: tuple[tuple[float, int, str], ...] = field(default_factory=tuple)
     status_message: str = ""
     max_vehicles_limit: Optional[int] = None

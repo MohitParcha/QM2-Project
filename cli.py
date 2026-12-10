@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import sys
 
+from src.cvrp.benchmarks import compute_gap_metrics
 from src.cvrp.parser import VRPParseError, parse_vrp_file
 from src.cvrp.solver import DEFAULT_SEED, DEFAULT_TIME_LIMIT_SECONDS, solve_cvrp
 
@@ -81,8 +82,17 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Final Distance    : {result.total_distance} ({result.vehicles_used} vehicles)")
     print(f"Elapsed Time (s)  : {result.elapsed_seconds:.3f} / {result.time_limit_seconds:.2f}")
     print(f"Time to Best (s)  : {result.time_to_best_seconds:.3f}" if result.time_to_best_seconds is not None else "Time to Best (s)  : N/A")
-    print(f"Iterations / Moves: {result.iterations} / {result.moves_accepted} (Restarts: {result.restarts})")
+    print(
+        f"Constructions     : {result.construction_attempts} | Iterations: {result.iterations} | "
+        f"Moves: {result.moves_accepted} | Restarts: {result.restarts}"
+    )
     print(f"Validation        : {'PASSED' if result.validation.is_feasible else 'FAILED'}")
+    gap_info = compute_gap_metrics(instance, result)
+    if gap_info is not None:
+        print(
+            f"Best-Known Ref    : {gap_info['reference_objective']} (NOT PROVEN OPTIMAL) | "
+            f"Diff: {gap_info['absolute_difference']:+d} | Gap: {gap_info['percentage_gap']:+.2f}%"
+        )
     if result.validation.errors:
         for err in result.validation.errors:
             print(f"  - {err}")
